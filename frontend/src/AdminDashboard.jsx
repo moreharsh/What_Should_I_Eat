@@ -147,8 +147,8 @@ export default function AdminDashboard() {
     sessionStorage.removeItem(SESSION_KEY);
     setToken('');
     setVerified(false);
-    // Keep the last successful response visible during a failed refresh.
-    // visibleAdminRecords guards against showing data under the wrong tab/window.
+    setRecords(null);
+    setQuality(null);
     setQualityError('');
     qualityCacheRef.current.clear();
     setPassword('');
@@ -198,8 +198,8 @@ export default function AdminDashboard() {
     analyticsAbortRef.current = controller;
     setLoading(true);
     setError('');
-    setRecords(null);
-    setQuality(null);
+    // Preserve the last successful response while refreshing. Data is only
+    // shown when it matches the active tab/window by visibleAdminRecords.
     setQualityError('');
     try {
       const path = activeTab === 'engagement' ? `/engagement?days=${days}`
