@@ -18,12 +18,11 @@ class DatabricksResilienceTests(unittest.TestCase):
         self.resilience = load_module()
 
     def test_transient_cold_start_then_success(self):
-        failures = iter((
+        read = Mock(side_effect=[
             RuntimeError("BAD_REQUEST: Cannot create the resource, please try again later."),
             RuntimeError("Warehouse is starting"),
             "ok",
-        ))
-        read = Mock(side_effect=lambda: next(failures))
+        ])
         sleep = Mock()
         self.assertEqual(self.resilience.retry_read_only(read, sleeper=sleep), "ok")
         self.assertEqual(read.call_count, 3)
