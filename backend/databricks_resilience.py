@@ -9,7 +9,7 @@ import time
 logger = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 3
-RETRY_DELAYS = (0.35, 0.9)
+RETRY_DELAYS = (1.0, 3.0)
 TRANSIENT_MARKERS = (
     "cannot create the resource",
     "warehouse is starting",
