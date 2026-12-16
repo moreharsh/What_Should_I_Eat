@@ -11,7 +11,9 @@ test('missing Databricks settings are actionable without leaking secrets', () =>
 
 test('unavailable SQL warehouse message points to Render logs and permissions', () => {
   const message = adminErrorMessage(503, 'Analytics temporarily unavailable');
-  assert.match(message, /Databricks query failed/);
+  assert.match(message, /Databricks analytics is temporarily unavailable/);
+  assert.match(message, /SQL Warehouses/);
+  assert.match(message, /Retry analytics/);
   assert.match(message, /Render logs/);
 });
 

@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 import data_layer
+from databricks_resilience import retry_read_only
 from data_layer import redis_client
 from recipe_cache import user_history_key, user_saved_key, user_viewed_key
 from maintenance_api import HEARTBEAT_KEY
@@ -245,7 +246,7 @@ async def databricks_events(table: str = "events", admin=Depends(require_admin))
                 ]
 
     try:
-        rows = await asyncio.to_thread(read)
+        rows = await asyncio.to_thread(retry_read_only, read)
     except Exception:
         logger.exception("Admin read-only Databricks query failed: table=%s", table)
         raise HTTPException(status_code=503, detail="Analytics temporarily unavailable") from None
@@ -312,7 +313,7 @@ async def recipe_popularity(days: int = 30, admin=Depends(require_admin)):
             return result
 
     try:
-        dishes, cuisines = await asyncio.to_thread(read)
+        dishes, cuisines = await asyncio.to_thread(retry_read_only, read)
     except Exception:
         logger.warning("Admin popularity query unavailable")
         raise HTTPException(status_code=503, detail="Analytics temporarily unavailable") from None
@@ -392,7 +393,7 @@ async def daily_activity_trends(days: int = 30, admin=Depends(require_admin)):
                 return cursor.fetchmany(days * len(ACTIVITY_EVENTS) + 1)
 
     try:
-        raw_rows = await asyncio.to_thread(read)
+        raw_rows = await asyncio.to_thread(retry_read_only, read)
         expected = days * len(ACTIVITY_EVENTS)
         if len(raw_rows) != expected:
             raise ValueError("Incomplete daily activity matrix")
@@ -487,7 +488,7 @@ async def recipe_engagement(days: int = 30, admin=Depends(require_admin)):
                 return cursor.fetchmany(len(ENGAGEMENT_EVENTS) + 1)
 
     try:
-        raw = await asyncio.to_thread(read)
+        raw = await asyncio.to_thread(retry_read_only, read)
         if len(raw) > len(ENGAGEMENT_EVENTS):
             raise ValueError("Too many engagement groups")
         by_event = {}
@@ -565,7 +566,7 @@ async def analytics_quality(days: int = 30, admin=Depends(require_admin)):
                 return result
 
     try:
-        result = await asyncio.to_thread(read)
+        result = await asyncio.to_thread(retry_read_only, read)
         if any(len(rows) != 1 or len(rows[0]) != 3 for rows in result):
             raise ValueError("Invalid analytics quality result")
         events, clicks = result

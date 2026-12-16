@@ -7,7 +7,7 @@ export function adminErrorMessage(status, detail) {
       return 'Databricks credentials are missing on Render. Configure DATABRICKS_SERVER_HOSTNAME, DATABRICKS_HTTP_PATH and DATABRICKS_PERSONAL_ACCESS_TOKEN, then redeploy.';
     }
     if (detail === 'Analytics temporarily unavailable') {
-      return 'Databricks query failed. Check Render logs for "Admin read-only Databricks query failed" and verify the SQL warehouse is running and the configured identity can read the analytics tables.';
+      return 'Databricks analytics is temporarily unavailable. The SQL warehouse may be stopped or starting. Check SQL Warehouses in Databricks, then select Retry analytics. If it continues, check Render logs and warehouse access permissions.';
     }
     if (detail === 'Admin access is not configured') {
       return 'Admin login is disabled: set ADMIN_PASSWORD on the Render backend.';

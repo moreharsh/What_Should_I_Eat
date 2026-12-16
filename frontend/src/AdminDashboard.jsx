@@ -198,8 +198,8 @@ export default function AdminDashboard() {
     analyticsAbortRef.current = controller;
     setLoading(true);
     setError('');
-    setRecords(null);
-    setQuality(null);
+    // Preserve the last successful response while refreshing. Data is only
+    // shown when it matches the active tab/window by visibleAdminRecords.
     setQualityError('');
     try {
       const path = activeTab === 'engagement' ? `/engagement?days=${days}`
@@ -339,7 +339,15 @@ export default function AdminDashboard() {
           <RefreshCcw size={15}/> Refresh
         </button>
       </div>
-      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <div role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 space-y-2">
+        <p>{error}</p>
+        {['databricks', 'popularity', 'activity', 'engagement'].includes(activeTab) &&
+          <button onClick={() => loadTab(true)} disabled={loading}
+            className="inline-flex items-center gap-2 rounded-lg border border-amber-400 bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">
+            <RefreshCcw size={14}/> Retry analytics
+          </button>}
+        {visibleRecords && <p className="text-xs">Showing the last successfully loaded data for this view. It may be stale.</p>}
+      </div>}
       {loading && <p role="status" className="text-sm text-slate-500">Loading admin data…</p>}
       {['popularity', 'activity', 'engagement'].includes(activeTab) && !loading && qualityError &&
         <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{qualityError}</p>}
